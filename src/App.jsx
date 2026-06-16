@@ -73,30 +73,38 @@ function App() {
     if (ok) setCarrito([])
   }
 
-  // 💰 total estable
-  const total = carrito.reduce(
-    (sum, item) =>
-      sum + (Number(item.precio) * (item.cantidad || 1)),
-    0
-  )
+  const carritoSeguro = Array.isArray(carrito) ? carrito : []
+
+// 💰 total corregido
+const total = carritoSeguro.reduce((sum, item) => {
+  const precio = Number(item.precio) || 0
+  const cantidad = Number(item.cantidad) || 1
+
+  return sum + (precio * cantidad)
+}, 0)
 
   // 🧾 mensaje profesional negocio real
   const generarMensaje = () => {
-    let mensaje = "🧾 NUEVO PEDIDO - NOVA LICENCIAS\n\n"
+  let mensaje = "🧾 NUEVO PEDIDO - NOVA LICENCIAS\n\n"
 
-    carrito.forEach(item => {
-      mensaje += `📦 ${item.nombre}\n`
-      mensaje += `   Cantidad: ${item.cantidad}\n`
-      mensaje += `   Subtotal: S/${item.precio * item.cantidad}\n\n`
-    })
+  carritoSeguro.forEach(item => {
+    const precio = Number(item.precio) || 0
+    const cantidad = Number(item.cantidad) || 1
+    const subtotal = precio * cantidad
 
-    mensaje += `💰 TOTAL FINAL: S/${total}\n\n`
-    mensaje += `🚀 Gracias por tu compra`
+    mensaje += `📦 ${item.nombre}\n`
+    mensaje += `Cantidad: ${cantidad}\n`
+    mensaje += `Subtotal: S/${subtotal.toFixed(2)}\n\n`
+  })
 
-    return encodeURIComponent(mensaje)
-  }
+  mensaje += `💰 TOTAL FINAL: S/${total.toFixed(2)}\n\n`
+  mensaje += "🚀 Gracias por tu compra"
 
-  const carritoSeguro = Array.isArray(carrito) ? carrito : []
+  return encodeURIComponent(mensaje)
+}
+
+
+  
 
   return (
     <div className="page">
@@ -131,9 +139,9 @@ function App() {
           <div className="card">
             <h3>Windows 11 Pro</h3>
             <p>Licencia digital para activación de Windows.</p>
-            <strong>S/ 49.90</strong>
+            <strong>S/ 69.90</strong>
 
-            <button onClick={() => agregarAlCarrito("Windows 11 Pro", 49.9)}>
+            <button onClick={() => agregarAlCarrito("Windows 11 Pro", 69.9)}>
               Comprar
             </button>
           </div>
@@ -141,9 +149,9 @@ function App() {
           <div className="card">
             <h3>Microsoft Office</h3>
             <p>Word, Excel y PowerPoint.</p>
-            <strong>S/ 59.90</strong>
+            <strong>S/ 79.90</strong>
 
-            <button onClick={() => agregarAlCarrito("Microsoft Office", 59.9)}>
+            <button onClick={() => agregarAlCarrito("Microsoft Office", 79.9)}>
               Comprar
             </button>
           </div>
@@ -151,9 +159,9 @@ function App() {
           <div className="card">
             <h3>Antivirus Premium</h3>
             <p>Protección completa para tu PC.</p>
-            <strong>S/ 39.90</strong>
+            <strong>S/ 89.90</strong>
 
-            <button onClick={() => agregarAlCarrito("Antivirus Premium", 39.9)}>
+            <button onClick={() => agregarAlCarrito("Antivirus Premium", 89.9)}>
               Comprar
             </button>
           </div>
@@ -164,7 +172,14 @@ function App() {
       {/* 🛒 CARRITO ESTABLE FINAL */}
       <div className="info">
 
-        <h2>🛒 Carrito ({carritoSeguro.length})</h2>
+        <h2>
+  🛒 Carrito (
+  {carritoSeguro.reduce(
+    (acc, item) => acc + (Number(item.cantidad) || 1),
+    0
+  )}
+  )
+</h2>
 
         {carritoSeguro.length === 0 ? (
           <p>Carrito vacío</p>
@@ -179,7 +194,7 @@ function App() {
               }}
             >
               <p>
-                {item.nombre} x{item.cantidad} - S/ {item.precio * item.cantidad}
+                {item.nombre} x{item.cantidad} - S/ {(item.precio * item.cantidad).toFixed(2)}
               </p>
 
               <button onClick={() => eliminarProducto(item.id)}>
@@ -189,7 +204,7 @@ function App() {
           ))
         )}
 
-        <h3>💰 Total: S/ {total}</h3>
+        <h3>💰 Total: S/ {total.toFixed(2)}</h3>
 
         {carritoSeguro.length > 0 && (
           <>
